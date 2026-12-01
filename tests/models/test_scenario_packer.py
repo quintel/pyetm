@@ -961,6 +961,17 @@ class TestCreateScenarioFromRow:
         load.assert_called_once_with(101)
         new.assert_not_called()
 
+    def test_saved_scenario_id_from_an_export_loads_the_saved_scenario(self, monkeypatch):
+        scenario = Mock(spec=Scenario)
+        monkeypatch.setattr(Scenario, "load", Mock(return_value=scenario))
+        monkeypatch.setattr(Scenario, "new", Mock())
+
+        ser = pd.Series({"saved_scenario_id": 11, "area_code": "nl2019", "end_year": 2050})
+
+        assert ScenarioPacker()._create_scenario_from_row("COL", ser) is scenario
+        Scenario.load.assert_called_once_with(11)
+        Scenario.new.assert_not_called()
+
     def test_area_and_end_year_create_a_saved_scenario(self, monkeypatch):
         packer = ScenarioPacker()
         scenario = Mock(spec=Scenario)
@@ -1172,11 +1183,11 @@ class TestNormalizeUpdate:
 
 
 class TestSessionColumn:
-    """The 2.0 session column is ignored: every row is a saved scenario."""
+    """The 2.0 session column: a session row's scenario_id is never loaded as a saved scenario."""
 
-    def test_warns_once_per_workbook_and_still_loads_each_row(self, monkeypatch, caplog):
-        loaded = [Mock(spec=Scenario), Mock(spec=Scenario)]
-        load = Mock(side_effect=loaded)
+    def test_warns_once_and_skips_rows_whose_id_is_a_session_id(self, monkeypatch, caplog):
+        loaded = Mock(spec=Scenario)
+        load = Mock(return_value=loaded)
         new = Mock()
         monkeypatch.setattr(Scenario, "load", load)
         monkeypatch.setattr(Scenario, "new", new)
@@ -1187,10 +1198,11 @@ class TestSessionColumn:
         with caplog.at_level("WARNING"):
             result = ScenarioPacker()._create_scenarios_from_main(main)
 
-        assert list(result.values()) == loaded
-        assert [c.args for c in load.call_args_list] == [(101,), (202,)]
+        assert list(result.values()) == [loaded]
+        load.assert_called_once_with(202)
         new.assert_not_called()
         assert caplog.text.count("the session column is ignored") == 1
+        assert "scenario_id 101 is a 2.0 session ID" in caplog.text
 
     def test_session_row_without_id_is_created_as_a_saved_scenario(self, monkeypatch, caplog):
         created = Mock(spec=Scenario)

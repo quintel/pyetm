@@ -464,6 +464,15 @@ def test_update_sortables_excludes_invalid(monkeypatch, scenario, ok_service_res
     mock_sortables.update.assert_called_once_with(updates)
 
 
+def test_data_requests_send_heat_network_sortables_with_their_subtype(scenario):
+    data = {"sortables": {"heat_network_lt": ["a"], "forecast_storage": ["b"]}}
+
+    paths = [request["path"] for request, _ in scenario_module._data_requests(scenario, data)]
+
+    assert paths[0].endswith("user_sortables/heat_network?subtype=lt")
+    assert paths[1].endswith("user_sortables/forecast_storage")
+
+
 def test_remove_sortables(monkeypatch, scenario, ok_service_result):
     sortable_names = ["forecast_storage", "hydrogen_supply"]
 

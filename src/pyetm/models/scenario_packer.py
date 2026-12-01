@@ -690,10 +690,10 @@ class ScenarioPacker(BaseModel):
             main_df = main_df.dropna(how="all")
 
             # Filter out rows where critical fields are all empty/NaN
-            # A valid row needs at least ONE of: scenario_id, copy_from, OR (area_code AND end_year)
+            # A valid row needs at least ONE of: scenario_id, saved_scenario_id, copy_from, OR (area_code AND end_year)
             def is_valid_row(row: Series) -> bool:
                 # Check for existing scenario references
-                if pd.notna(row.get("scenario_id")) or pd.notna(row.get("copy_from")):
+                if any(pd.notna(row.get(key)) for key in ("scenario_id", "saved_scenario_id", "copy_from")):
                     return True
                 # Check for new scenario creation parameters
                 area_code = row.get("area_code")
@@ -759,13 +759,29 @@ class ScenarioPacker(BaseModel):
         row_label = str(row_idx)
         metadata = self._extract_metadata_updates(row_data)
 
-        if scenario_id := cast_int(row_data.get("scenario_id")):
+        if self._is_session_row(row_data, row_label):
+            return None
+        if scenario_id := cast_int(row_data.get("scenario_id")) or cast_int(row_data.get("saved_scenario_id")):
             return self._load_scenario(scenario_id, row_label)
         if copy_from := cast_int(row_data.get("copy_from")):
             return self._copy_scenario(copy_from, row_label, metadata)
         return self._create_new_scenario(
             row_data.get("area_code"), cast_int(row_data.get("end_year")), row_label, metadata
         )
+
+    @staticmethod
+    def _is_session_row(row_data: pd.Series[Any], row_label: str) -> bool:
+        """A 2.0 row whose scenario_id is an engine session ID, which must not load a saved scenario."""
+        scenario_id = cast_int(row_data.get("scenario_id"))
+        if not (scenario_id and cast_bool(row_data.get("session"))):
+            return False
+        logger.error(
+            "Skipping MAIN row '%s': scenario_id %s is a 2.0 session ID, not a saved scenario ID. "
+            "Put the saved scenario ID in scenario_id and remove the session column.",
+            row_label,
+            scenario_id,
+        )
+        return True
 
     def _load_scenario(self, scenario_id: int, row_label: str) -> Optional[Scenario]:
         """Load a saved scenario. A failed load skips the row rather than creating a new one."""

@@ -90,7 +90,13 @@ pyetm 2.0.x (see [Compatibility](getting-started/compatibility.md)).
 
 | 2.0 | 2.1 |
 |---|---|
-| The `session` column in MAIN | Ignored with one warning. Every row is a saved scenario: `scenario_id` loads one, `copy_from` copies one, and `area_code` with `end_year` creates one |
+| The `session` column in MAIN | Every row is a saved scenario: `scenario_id` loads one, `copy_from` copies one, and `area_code` with `end_year` creates one. A row with `session` set and a `scenario_id` is skipped with an error, as that ID is a session ID |
+
+**[Curve cache](user-guide/exports.md#clearing-caches)**
+
+| 2.0 | 2.1 |
+|---|---|
+| Curves cached under `pyetm/<session id>/` in the temporary folder | Cached under `pyetm/<saved scenario id>/` in the same folder. A curve left by 2.0 is read as a saved scenario's curve when the IDs match. Delete the `pyetm` folder once after upgrading. `pyetm.config.settings.get_settings().temp_folder` shows where it is |
 
 **Lower level**
 

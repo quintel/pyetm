@@ -34,8 +34,9 @@ The `MAIN` sheet contains scenario metadata with the following fields:
 
 Each row becomes one saved scenario, in this order of preference:
 
-1. With a `scenario_id`, the saved scenario is loaded. A row whose scenario cannot be loaded is
-   skipped with an error, rather than replaced by a new scenario.
+1. With a `scenario_id`, the saved scenario is loaded. Without one, a `saved_scenario_id` (as
+   written by an export) is loaded instead. A row whose scenario cannot be loaded is skipped with
+   an error, rather than replaced by a new scenario.
 2. With a `copy_from`, that saved scenario is copied into a new one with no preset link back to
    it. The row's `title` and `private` apply to the copy.
 3. Otherwise a new scenario is created from `area_code` and `end_year`. Its title defaults to

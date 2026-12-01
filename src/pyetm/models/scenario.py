@@ -554,11 +554,8 @@ class Scenario(Base):
         self.sortables.update(update_sortables)
 
     def _send_sortable(self, name: str, order: List[Any]) -> None:
-        if name.startswith("heat_network_"):
-            subtype = name.replace("heat_network_", "")
-            self._send(UpdateSortablesRunner, f"update sortable '{name}'", "heat_network", order, subtype=subtype)
-        else:
-            self._send(UpdateSortablesRunner, f"update sortable '{name}'", name, order)
+        sortable_type, subtype = _sortable_type(name)
+        self._send(UpdateSortablesRunner, f"update sortable '{name}'", sortable_type, order, subtype=subtype)
 
     def remove_sortables(self, sortable_names: Union[List[str], Set[str]]) -> None:
         """Reset sortables to their default orders."""
@@ -865,6 +862,13 @@ def apply_data(items: List[tuple[Scenario, Dict[str, Any]]], client: BaseClient)
     ]
 
 
+def _sortable_type(name: str) -> tuple[str, Optional[str]]:
+    """The engine's sortable type and subtype for a sortable name: heat_network_lt is heat_network, lt."""
+    if name.startswith("heat_network_"):
+        return "heat_network", name.removeprefix("heat_network_")
+    return name, None
+
+
 def _data_requests(scenario: Scenario, data: Dict[str, Any]) -> Iterator[tuple[Dict[str, Any], str]]:
     title = scenario.title
     if data.get("user_values"):
@@ -875,6 +879,7 @@ def _data_requests(scenario: Scenario, data: Dict[str, Any]) -> Iterator[tuple[D
     for key, request in zip(curves, UpdateCustomCurvesRunner.build_requests(scenario, curves)):
         yield request, f"Failed to upload curve '{key}' for scenario '{title}'"
 
-    for sortable_type, order in (data.get("sortables") or {}).items():
-        request = UpdateSortablesRunner.build_request(scenario, sortable_type, order)
+    for name, order in (data.get("sortables") or {}).items():
+        sortable_type, subtype = _sortable_type(name)
+        request = UpdateSortablesRunner.build_request(scenario, sortable_type, order, subtype)
         yield request, f"Failed to update sortables for scenario '{title}'"
