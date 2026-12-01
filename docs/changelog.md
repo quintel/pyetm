@@ -2,7 +2,7 @@
 
 All notable changes to pyetm are documented here.
 
-## [2.1.0] - Unreleased
+## [2.1.0] - 10-12-2026
 
 ### Breaking
 
@@ -176,7 +176,7 @@ pyetm 2.0.x (see [Compatibility](getting-started/compatibility.md)).
 - A batch, such as downloading several curves, works as a new client's first call. It used to
   fail every request with "Session not initialized".
 
-## [2.0.5] - 12-11-2026
+## [2.0.5] - 01-12-2026
 
 ### Changed
 
