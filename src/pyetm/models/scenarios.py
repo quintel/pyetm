@@ -13,7 +13,11 @@ from pydantic import Field, PrivateAttr
 
 from pyetm.clients import BaseClient, get_client
 from pyetm.models.base import Base
-from pyetm.services.scenario_runners.base_runner import BaseRunner
+from pyetm.services.scenario_runners import (
+    BaseRunner,
+    DiscardSavedScenarioRunner,
+    FetchUserSavedScenariosRunner,
+)
 from pyetm.types import AnnualExportType, CarrierType
 
 from .scenario import Scenario, ScenarioError, apply_data
@@ -95,8 +99,6 @@ class Scenarios(Base):
     @classmethod
     def load_all(cls, client: BaseClient | None = None) -> Scenarios:
         """Every saved scenario the caller can access."""
-        from pyetm.services.scenario_runners.fetch_user_saved_scenarios import FetchUserSavedScenariosRunner
-
         client = client or get_client()
         result = FetchUserSavedScenariosRunner.run(client)
         if not result.success:
@@ -215,8 +217,6 @@ class Scenarios(Base):
     @classmethod
     def discard_many(cls, saved_scenario_ids: list[int], client: BaseClient | None = None) -> dict[str, Any]:
         """Discard saved scenarios concurrently. Returns the IDs that succeeded and failed."""
-        from pyetm.services.scenario_runners.discard_saved_scenario import DiscardSavedScenarioRunner
-
         client = client or get_client()
         requests = [DiscardSavedScenarioRunner.build_request(saved_scenario_id=ssid) for ssid in saved_scenario_ids]
         results = BaseRunner._make_batch_requests(client, requests) if requests else []

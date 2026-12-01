@@ -14,7 +14,7 @@ from pyetm.models.base import Base
 from pyetm.models.warnings import WarningCollector
 from pyetm.config.settings import get_settings
 from pyetm.config import curve_registry as registry
-from pyetm.services.scenario_runners.fetch_hourly_output_curves import (
+from pyetm.services.scenario_runners import (
     DownloadHourlyOutputCurveRunner,
     FetchAllHourlyOutputCurvesRunner,
 )
@@ -451,10 +451,6 @@ class HourlyOutputCurves(Base):
         Create a collection with all known hourly output curve types but no data.
         This allows is_attached() to work before data is retrieved.
         """
-        from pyetm.services.scenario_runners.fetch_hourly_output_curves import (
-            FetchAllHourlyOutputCurvesRunner,
-        )
-
         curves_list = []
         for curve_name in FetchAllHourlyOutputCurvesRunner.CURVE_TYPES:
             curve = HourlyOutputCurve.model_validate(

@@ -22,37 +22,31 @@ from pyetm.models.gqueries import Gqueries
 from pyetm.models.hourly_output_curves import HourlyOutputCurves
 from pyetm.models.inputs import Inputs
 from pyetm.models.sortables import Sortables
-from pyetm.services.scenario_runners.base_runner import BaseRunner
-from pyetm.services.scenario_runners.break_preset_link import BreakPresetLinkRunner
-from pyetm.services.scenario_runners.create_saved_scenario import CreateSavedScenarioRunner
-from pyetm.services.scenario_runners.delete_custom_curves import DeleteCustomCurvesRunner
-from pyetm.services.scenario_runners.destroy_saved_scenario import DestroySavedScenarioRunner
-from pyetm.services.scenario_runners.discard_saved_scenario import DiscardSavedScenarioRunner
-from pyetm.services.scenario_runners.fetch_couplings import FetchCouplingsRunner
-from pyetm.services.scenario_runners.fetch_custom_curves import FetchAllCustomCurveDataRunner
-from pyetm.services.scenario_runners.fetch_inputs import FetchInputsRunner
-from pyetm.services.scenario_runners.fetch_metadata import FetchMetadataRunner
-from pyetm.services.scenario_runners.fetch_saved_scenario import FetchSavedScenarioRunner
-from pyetm.services.scenario_runners.fetch_sortables import FetchSortablesRunner
-from pyetm.services.scenario_runners.save_snapshot import SaveSnapshotRunner
-from pyetm.services.scenario_runners.saved_scenario_users_create import (
+from pyetm.services.scenario_runners import (
+    BaseRunner,
+    BreakPresetLinkRunner,
+    CreateSavedScenarioRunner,
+    DeleteCustomCurvesRunner,
+    DestroySavedScenarioRunner,
+    DiscardSavedScenarioRunner,
+    FetchCouplingsRunner,
+    FetchAllCustomCurveDataRunner,
+    FetchInputsRunner,
+    FetchMetadataRunner,
+    FetchSavedScenarioRunner,
+    FetchSortablesRunner,
+    SaveSnapshotRunner,
     SavedScenarioUsersCreateRunner,
-)
-from pyetm.services.scenario_runners.saved_scenario_users_destroy import (
     SavedScenarioUsersDestroyRunner,
-)
-from pyetm.services.scenario_runners.saved_scenario_users_index import (
     SavedScenarioUsersIndexRunner,
-)
-from pyetm.services.scenario_runners.saved_scenario_users_update import (
     SavedScenarioUsersUpdateRunner,
+    UpdateCouplingsRunner,
+    UpdateCustomCurvesRunner,
+    UpdateInputsRunner,
+    UpdateMetadataRunner,
+    UpdateSavedScenarioRunner,
+    UpdateSortablesRunner,
 )
-from pyetm.services.scenario_runners.update_couplings import UpdateCouplingsRunner
-from pyetm.services.scenario_runners.update_custom_curves import UpdateCustomCurvesRunner
-from pyetm.services.scenario_runners.update_inputs import UpdateInputsRunner
-from pyetm.services.scenario_runners.update_metadata import UpdateMetadataRunner
-from pyetm.services.scenario_runners.update_saved_scenario import UpdateSavedScenarioRunner
-from pyetm.services.scenario_runners.update_sortables import UpdateSortablesRunner
 from pyetm.types import AnnualExportType
 from pyetm.validators import validate_export_names
 

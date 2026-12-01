@@ -7,7 +7,7 @@ from pydantic import ConfigDict
 
 from pyetm.clients import BaseClient
 from pyetm.models.base import Base
-from pyetm.services.scenario_runners.fetch_annual_exports import (
+from pyetm.services.scenario_runners import (
     DownloadAnnualExportRunner,
 )
 from pyetm.types import AnnualExportType

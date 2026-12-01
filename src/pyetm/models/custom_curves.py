@@ -8,7 +8,7 @@ from pyetm.models.warnings import WarningCollector
 from pyetm.clients import BaseClient
 from pyetm.models.base import Base
 from pydantic import PrivateAttr
-from pyetm.services.scenario_runners.fetch_custom_curves import (
+from pyetm.services.scenario_runners import (
     DownloadCustomCurveRunner,
 )
 from pyetm.config.settings import get_settings

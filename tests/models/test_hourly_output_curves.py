@@ -272,14 +272,9 @@ def test_hourly_output_curves_create_empty_collection():
     mock_runner_class = Mock()
     mock_runner_class.CURVE_TYPES = ["curve1", "curve2"]
 
-    # Mock the import that happens inside create_empty_collection
-    with patch.dict(
-        "sys.modules",
-        {
-            "pyetm.services.scenario_runners.fetch_hourly_output_curves": Mock(
-                FetchAllHourlyOutputCurvesRunner=mock_runner_class
-            )
-        },
+    with patch(
+        "pyetm.models.hourly_output_curves.FetchAllHourlyOutputCurvesRunner",
+        mock_runner_class,
     ):
         curves = HourlyOutputCurves.create_empty_collection()
 

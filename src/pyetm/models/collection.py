@@ -7,11 +7,11 @@ from pydantic import Field, PrivateAttr
 from pyetm.models.base import Base
 from pyetm.clients import BaseClient, get_client
 from pyetm.config.settings import get_settings
-from pyetm.services.scenario_runners.create_collection import CreateCollectionRunner
-from pyetm.services.scenario_runners.update_collection import UpdateCollectionRunner
-from pyetm.services.scenario_runners.fetch_collection import FetchCollectionRunner
-from pyetm.services.scenario_runners.delete_collection import DeleteCollectionRunner
-from pyetm.services.scenario_runners.fetch_user_collections import (
+from pyetm.services.scenario_runners import (
+    CreateCollectionRunner,
+    UpdateCollectionRunner,
+    FetchCollectionRunner,
+    DeleteCollectionRunner,
     FetchUserCollectionsRunner,
 )
 
