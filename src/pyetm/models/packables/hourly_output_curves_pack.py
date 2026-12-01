@@ -7,6 +7,7 @@ from pyetm.models.hourly_output_curves import HourlyOutputCurves
 import pandas as pd
 from pandas import Series
 from pyetm.models.packables.packable import Packable
+from pyetm.services.scenario_runners import FetchAllHourlyOutputCurvesRunner
 from pyetm.utils import excel_utils
 
 logger = logging.getLogger(__name__)
@@ -51,9 +52,6 @@ class HourlyOutputCurvesPack(Packable):
         valid_carriers = set(carrier_map.keys())
 
         # Get valid curve names from the runner
-        from pyetm.services.scenario_runners.fetch_hourly_output_curves import (
-            FetchAllHourlyOutputCurvesRunner,
-        )
         valid_curve_names = set(FetchAllHourlyOutputCurvesRunner.CURVE_TYPES)
 
         # Validate each entry
@@ -333,7 +331,7 @@ class HourlyOutputCurvesPack(Packable):
         workbook = None
         try:
             # Sort scenarios for deterministic sheet layout
-            scenarios_sorted = sorted(self.scenarios, key=lambda s: s.id)
+            scenarios_sorted = sorted(self.scenarios, key=lambda s: s.id or 0)
 
             for carrier in selected:
                 series_entries: list[Tuple[Tuple[str, str], Series[Any]]] = []
