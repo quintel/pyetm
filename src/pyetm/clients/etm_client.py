@@ -197,7 +197,7 @@ class ETMClient:
 
     def request(self, method: str, url: str, **kwargs: Any) -> ETMResponse:
         """Make HTTP request (sync)."""
-        return self.run(self.async_request(method, url, **kwargs))
+        return self.run(self._send(method, url, **kwargs))
 
     def __getattr__(self, name: str) -> Any:
         """Method generation for HTTP verbs."""
@@ -217,7 +217,18 @@ class ETMClient:
         raise AttributeError(f"'{self.__class__.__name__}' object has no attribute '{name}'")
 
     async def async_request(self, method: str, url: str, **kwargs: Any) -> ETMResponse:
-        """Make async HTTP request."""
+        """
+        Make async HTTP request. It can be awaited from any event loop: the request itself
+        always runs on the shared loop, where this client's connections live.
+        """
+        loop = shared_loop()
+        if asyncio.get_running_loop() is loop:
+            return await self._send(method, url, **kwargs)
+        future = asyncio.run_coroutine_threadsafe(self._send(method, url, **kwargs), loop)
+        return await asyncio.wrap_future(future)
+
+    async def _send(self, method: str, url: str, **kwargs: Any) -> ETMResponse:
+        """Send one request. Runs only on the shared loop, so the session is always made there."""
         request_kwargs = self._build_request_kwargs(**kwargs)
         full_url = url if url.startswith("http") else f"{self.base_url}/{url.lstrip('/')}"
 

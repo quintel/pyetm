@@ -190,6 +190,26 @@ def test_clients_share_one_loop_and_closing_one_leaves_the_other_working(ping_se
         second.close()
 
 
+def test_async_from_a_callers_own_loop_then_sync(ping_server):
+    client = ETMClient(base_url=ping_server)
+    try:
+        assert asyncio.run(client.async_request("GET", "/ping")).json() == {"ok": True}
+        # The caller's loop is closed by now; the client must not have tied its connections to it
+        assert client.get("/ping").json() == {"ok": True}
+        assert asyncio.run(client.async_get("/ping")).json() == {"ok": True}
+    finally:
+        client.close()
+
+
+def test_sync_then_async_from_a_callers_own_loop(ping_server):
+    client = ETMClient(base_url=ping_server)
+    try:
+        assert client.get("/ping").json() == {"ok": True}
+        assert asyncio.run(client.async_request("GET", "/ping")).json() == {"ok": True}
+    finally:
+        client.close()
+
+
 def test_a_batch_can_be_a_new_clients_first_call(ping_server):
     client = ETMClient(base_url=ping_server)
     try:
