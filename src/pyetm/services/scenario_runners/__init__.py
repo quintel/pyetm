@@ -16,6 +16,7 @@ from .fetch_hourly_output_curves import FetchAllHourlyOutputCurvesRunner
 from .fetch_inputs import FetchInputsRunner
 from .fetch_metadata import FetchMetadataRunner
 from .fetch_saved_scenario import FetchSavedScenarioRunner
+from .fetch_snapshots import FetchSnapshotsRunner
 from .fetch_sortables import FetchSortablesRunner
 from .fetch_user_collections import FetchUserCollectionsRunner
 from .fetch_user_saved_scenarios import FetchUserSavedScenariosRunner
@@ -52,6 +53,7 @@ __all__ = [
     "FetchInputsRunner",
     "FetchMetadataRunner",
     "FetchSavedScenarioRunner",
+    "FetchSnapshotsRunner",
     "FetchSortablesRunner",
     "FetchUserCollectionsRunner",
     "FetchUserSavedScenariosRunner",

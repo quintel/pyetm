@@ -22,6 +22,7 @@ from pyetm.services.scenario_runners.create_saved_scenario import CreateSavedSce
 from pyetm.services.scenario_runners.destroy_saved_scenario import DestroySavedScenarioRunner
 from pyetm.services.scenario_runners.discard_saved_scenario import DiscardSavedScenarioRunner
 from pyetm.services.scenario_runners.fetch_saved_scenario import FetchSavedScenarioRunner
+from pyetm.services.scenario_runners.fetch_snapshots import FetchSnapshotsRunner
 from pyetm.services.scenario_runners.save_snapshot import SaveSnapshotRunner
 from pyetm.services.scenario_runners.saved_scenario_users_create import SavedScenarioUsersCreateRunner
 from pyetm.services.scenario_runners.saved_scenario_users_destroy import SavedScenarioUsersDestroyRunner
@@ -1357,14 +1358,60 @@ def test_interpolate_accepts_a_list_of_one_and_custom_titles(created, saved_scen
     assert created[0]["title"] == "Mid"
 
 
-def test_interpolate_refuses_several_sources(saved_scenario):
-    with pytest.raises(ValueError, match="several scenarios"):
-        Scenario.interpolate([saved_scenario, saved_scenario], 2030)
+def scenario_ending(saved_scenario_data, id, end_year):
+    return Scenario.model_validate({**saved_scenario_data, "id": id, "end_year": end_year, "version": "latest"})
+
+
+def test_interpolate_between_the_nearest_earlier_and_later_scenarios(created, saved_scenario_data):
+    start = scenario_ending(saved_scenario_data, 1, 2035)
+    source = scenario_ending(saved_scenario_data, 2, 2050)
+
+    Scenario.interpolate([source, start], 2040)
+
+    assert created == [
+        {
+            "title": "My Saved Scenario interpolated to 2040",
+            "source": 2,
+            "start": 1,
+            "end_year": 2040,
+            "version": "latest",
+        }
+    ]
+
+
+def test_interpolate_a_year_below_every_scenario_from_the_earliest_alone(created, saved_scenario_data):
+    scenarios = [scenario_ending(saved_scenario_data, 1, 2035), scenario_ending(saved_scenario_data, 2, 2050)]
+
+    Scenario.interpolate(scenarios, 2030)
+
+    assert created[0]["source"] == 1
+    assert "start" not in created[0]
+
+
+def test_interpolate_refuses_a_year_above_every_scenario_before_creating_any(created, saved_scenario_data):
+    scenarios = [scenario_ending(saved_scenario_data, 1, 2035), scenario_ending(saved_scenario_data, 2, 2050)]
+
+    with pytest.raises(ValueError, match="2050"):
+        Scenario.interpolate(scenarios, 2040, 2050)
+    assert created == []
 
 
 def test_interpolate_refuses_mismatched_titles(saved_scenario):
     with pytest.raises(ValueError, match="Length of titles"):
         Scenario.interpolate(saved_scenario, 2030, 2040, titles=["one"])
+
+
+def test_history_lists_the_snapshot_sessions(monkeypatch, saved_scenario):
+    monkeypatch.setattr(FetchSnapshotsRunner, "run", lambda client, ssid: ServiceResult.ok([101, 102]))
+
+    assert saved_scenario.history() == [101, 102]
+
+
+def test_history_failure_raises(monkeypatch, saved_scenario):
+    monkeypatch.setattr(FetchSnapshotsRunner, "run", lambda client, ssid: ServiceResult.fail(["404"]))
+
+    with pytest.raises(ScenarioError, match="Could not fetch the history of scenario 456"):
+        saved_scenario.history()
 
 
 def test_save_refreshes_the_current_session(monkeypatch, saved_scenario):

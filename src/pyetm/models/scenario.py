@@ -6,7 +6,7 @@ import logging
 import shutil
 from datetime import datetime
 from os import PathLike
-from typing import TYPE_CHECKING, Any, Dict, Iterator, List, Optional, Set, Union, cast
+from typing import TYPE_CHECKING, Any, Dict, Iterator, List, Optional, Set, Tuple, Union, cast
 
 import pandas as pd
 from pydantic import ConfigDict, Field, PrivateAttr
@@ -34,6 +34,7 @@ from pyetm.services.scenario_runners import (
     FetchInputsRunner,
     FetchMetadataRunner,
     FetchSavedScenarioRunner,
+    FetchSnapshotsRunner,
     FetchSortablesRunner,
     SaveSnapshotRunner,
     SavedScenarioUsersCreateRunner,
@@ -251,34 +252,51 @@ class Scenario(Base):
         client: Optional[BaseClient] = None,
     ) -> List["Scenario"]:
         """
-        Create a scenario for each earlier end year, with inputs interpolated from this source.
+        Create a scenario for each end year, with inputs interpolated between the given scenarios.
+        Each year reads from the nearest scenario ending after it, and starts from the nearest one
+        ending before it, or from the area's start year when none does.
 
         Example:
-            >>> Scenario.interpolate(scenario_2050, 2030, 2040)
+            >>> Scenario.interpolate([scenario_2035, scenario_2050], 2030, 2040)
         """
-        source = cls._single_source(scenarios)
         if titles is not None and len(titles) != len(end_years):
             raise ValueError(f"Length of titles ({len(titles)}) must match length of end_years ({len(end_years)})")
 
-        titles = titles or [f"{source.title} interpolated to {year}" for year in end_years]
+        sources = scenarios if isinstance(scenarios, list) else [scenarios]
+        neighbours = [cls._neighbours(sources, year) for year in end_years]
+        titles = titles or [
+            f"{source.title} interpolated to {year}"
+            for (source, _), year in zip(neighbours, end_years)
+        ]
         return [
-            cls._create(
-                {"title": title, "source": source.id, "end_year": year, "version": source.version},
-                client or source._client,
-            )
-            for title, year in zip(titles, end_years)
+            cls._create(cls._interpolation(title, year, source, start), client or source._client)
+            for title, year, (source, start) in zip(titles, end_years, neighbours)
         ]
 
     @staticmethod
-    def _single_source(scenarios: Union["Scenario", List["Scenario"]]) -> "Scenario":
-        if not isinstance(scenarios, list):
-            return scenarios
-        if len(scenarios) == 1:
-            return scenarios[0]
-        raise ValueError(
-            "Interpolating between several scenarios is not supported. "
-            "Interpolate from one source scenario at a time."
-        )
+    def _interpolation(
+        title: str, year: int, source: "Scenario", start: Optional["Scenario"]
+    ) -> Dict[str, Any]:
+        return {
+            "title": title,
+            "source": source.id,
+            "start": start.id if start else None,
+            "end_year": year,
+            "version": source.version,
+        }
+
+    @staticmethod
+    def _neighbours(
+        scenarios: List["Scenario"], year: int
+    ) -> Tuple["Scenario", Optional["Scenario"]]:
+        """The nearest scenario ending after the year, and the nearest ending before it, if any."""
+        later = [s for s in scenarios if cast(int, s.end_year) > year]
+        if not later:
+            raise ValueError(f"Cannot interpolate {year}: no scenario ends after it")
+
+        earlier = [s for s in scenarios if cast(int, s.end_year) < year]
+        source = min(later, key=lambda s: cast(int, s.end_year))
+        return source, max(earlier, key=lambda s: cast(int, s.end_year), default=None)
 
     def save(self) -> None:
         """
@@ -289,6 +307,13 @@ class Scenario(Base):
         if not result.success:
             raise ScenarioError(f"Could not save scenario {self.id}: {result.errors}")
         self._refresh(cast(Dict[str, Any], result.data))
+
+    def history(self) -> List[int]:
+        """The Sessions saved as Snapshots, oldest first. The current Session is not one."""
+        result = FetchSnapshotsRunner.run(self.client, cast(int, self.id))
+        if not result.success:
+            raise ScenarioError(f"Could not fetch the history of scenario {self.id}: {result.errors}")
+        return cast(List[int], result.data)
 
     def _refresh(self, data: Dict[str, Any]) -> None:
         for field, value in data.items():

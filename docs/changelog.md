@@ -33,7 +33,7 @@ pyetm 2.0.x (see [Compatibility](getting-started/compatibility.md)).
 | `session.save(title=...)` | Not needed: `Scenario.new()` already saves. `scenario.save()` now appends a Snapshot |
 | `session.copy(**overrides)` | `scenario.copy(title=..., private=...)` |
 | `session.copy_with_preset(**overrides)` | `scenario.copy_with_preset(title=..., private=...)` |
-| `Session.interpolate(sessions, *years)` | `Scenario.interpolate(scenario, *years, titles=...)`, from one source. Interpolating between several scenarios is no longer supported |
+| `Session.interpolate(sessions, *years)` | `Scenario.interpolate(scenarios, *years, titles=...)`. Each year reads from the nearest scenario ending after it, and starts from the nearest one ending before it. A year with no scenario ending after it raises `ValueError` before anything is created |
 | `session.delete()` | `scenario.delete()`, which deletes the saved scenario |
 | `session.template_id` | `scenario.template_id`, which now reads the engine's `template` field. It was always `None` in 2.0 |
 | `session.version` (parsed from the engine URL) | `scenario.version`, the saved scenario's Version tag |
@@ -81,7 +81,7 @@ pyetm 2.0.x (see [Compatibility](getting-started/compatibility.md)).
 
 | 2.0 | 2.1 |
 |---|---|
-| `Collection.create(title, scenario_ids=..., area_code=..., end_year=..., interpolation=...)` | `Collection.create(title, saved_scenario_ids, version=None)`. Interpolated collections and engine scenario IDs are not supported through MyETM's API |
+| `Collection.create(title, scenario_ids=..., area_code=..., end_year=..., interpolation=...)` | `Collection.create(title, saved_scenario_ids, version=None)`, which takes saved scenario IDs. For an interpolated collection, create the years with `Scenario.interpolate`, then a collection of them and their sources |
 | The fields `interpolation`, `area_code`, `end_year`, `scenario_ids`, `interpolation_params`, `discarded` | Removed. `discarded_at` replaces `discarded` |
 | `collection.update(...)` | Accepts `title` and `saved_scenario_ids` |
 | `collection.update()`, `collection.delete()` with `client=` | Without `client=`. A collection uses the client it was loaded with. To act as another client, use `Collection.load(collection.id, client=other)` |
@@ -111,6 +111,11 @@ pyetm 2.0.x (see [Compatibility](getting-started/compatibility.md)).
 
 ### Added
 
+- `Scenario.interpolate()` between several scenarios, each year starting from the nearest
+  earlier one.
+- `scenario.history()` lists the Sessions saved as Snapshots, oldest first.
+- A transition path in the user guide: `Scenario.interpolate()`, then `Collection.create()` of
+  its results.
 - `Scenario.save()` appends a Snapshot: the current Session joins the scenario's history and
   a copy of it becomes current.
 - `ETM_VERSION` setting.

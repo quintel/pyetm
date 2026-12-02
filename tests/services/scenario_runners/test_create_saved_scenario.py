@@ -22,6 +22,16 @@ def test_creates_from_a_source(dummy_client, fake_response):
     assert client.calls[0][1]["json"] == {"saved_scenario": params}
 
 
+def test_creates_interpolated_from_a_source_and_a_start(dummy_client, fake_response):
+    client = dummy_client(fake_response(True, 201, {"data": SAVED, "meta": {}}), method="post")
+    params = {"title": "Mid", "version": "latest", "source": 9, "start": 8, "end_year": 2040}
+
+    result = CreateSavedScenarioRunner.run(client, params)
+
+    assert result.errors == []
+    assert client.calls[0][1]["json"] == {"saved_scenario": params}
+
+
 def test_needs_a_title_and_a_version(dummy_client):
     client = dummy_client({}, method="post")
 
