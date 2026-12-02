@@ -189,6 +189,16 @@ scenario.save()
 scenario.update_user_values({"investment_costs_co2_ccs": 60.0})
 ```
 
+### Read the History
+
+`history()` lists the Sessions saved as Snapshots, oldest first. The current Session,
+`scenario.scenario_id`, is not in it. pyetm cannot restore a Snapshot yet. An owner can restore
+one from the scenario's history page in MyETM, which removes every later Snapshot.
+
+```python
+print(scenario.history())  # [101, 102]
+```
+
 ### Set Identifier
 
 The short name is a local label. Workbooks and exports use it to name the scenario's columns.
@@ -247,7 +257,7 @@ print(f"Template ID: {preset_copy.template_id}")  # Points at the original
 
 ## Interpolating Scenarios
 
-Create scenarios for earlier end years, with inputs interpolated from one source scenario.
+Create scenarios for earlier end years, with inputs interpolated from scenarios you already have.
 Each new scenario is saved.
 
 ```python
@@ -261,6 +271,23 @@ print([(s.title, s.end_year) for s in interpolated])
 # [('... interpolated to 2030', 2030), ('... interpolated to 2040', 2040)]
 ```
 
+From one scenario, each year runs from the area's start year to that scenario.
+
+### Between Several Scenarios
+
+Pass a list. Each year reads from the nearest scenario that ends after it, and starts from the
+nearest one that ends before it. A year before every scenario starts from the area's start year.
+
+```python
+scenario_2035 = Scenario.load(111111)
+scenario_2050 = Scenario.load(222222)
+
+interpolated = Scenario.interpolate([scenario_2035, scenario_2050], 2030, 2040)
+# 2030 runs from the start year to 2035, and 2040 from 2035 to 2050
+```
+
+A new scenario is private when any scenario it reads from is private.
+
 ### Custom Titles
 
 ```python
@@ -270,10 +297,27 @@ interpolated = Scenario.interpolate(
 )
 ```
 
+### A Transition Path
+
+A transition path is a collection of the interpolated scenarios and the scenarios they came from.
+
+```python
+from pyetm import Collection
+
+path = sorted([*interpolated, scenario_2035, scenario_2050], key=lambda s: s.end_year)
+
+collection = Collection.create(
+    title="Pathway",
+    saved_scenario_ids=[s.id for s in path],
+)
+```
+
 !!! info "Requirements"
-    - Interpolate from **one source** at a time. Passing several scenarios raises an error.
-    - Each end year must be **before** the source's end year and after its start year.
+    - Every end year needs a scenario that ends after it. Otherwise `interpolate` raises
+      `ValueError` and creates nothing.
+    - The scenarios must share an area and a Version.
     - Cannot interpolate **scaled scenarios**.
+    - The years are created one by one. If one fails, the years created before it are kept.
 
 
 ## Working with Several Scenarios

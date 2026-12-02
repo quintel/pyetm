@@ -10,13 +10,14 @@ from ..service_result import ServiceResult
 class CreateSavedScenarioRunner(BaseRunner[dict[str, Any]]):
     """
     Creates a saved scenario, whose Session MyETM creates: fresh from an area_code and end_year,
-    or from a source saved scenario, interpolated when the end_year differs from the source's.
+    or from a source saved scenario, interpolated when the end_year differs from the source's. An
+    interpolation starts from the start saved scenario when one is given, else the area's start year.
 
     POST /api/v4/saved_scenarios
     """
 
     REQUIRED_KEYS = ["title", "version"]
-    OPTIONAL_KEYS = ["area_code", "end_year", "source", "private", "description"]
+    OPTIONAL_KEYS = ["area_code", "end_year", "source", "start", "private", "description"]
 
     @staticmethod
     def run(client: BaseClient, saved_scenario_data: dict[str, Any], **kwargs: Any) -> ServiceResult[dict[str, Any]]:

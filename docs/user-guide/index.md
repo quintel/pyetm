@@ -26,7 +26,7 @@ Learn how to create, load, copy, and manage ETM scenarios programmatically.
 - Creating new scenarios
 - Loading existing scenarios
 - Properties and metadata
-- Saving a Snapshot
+- Saving a Snapshot and reading the history
 - Copying and interpolating scenarios
 - Working with several scenarios and bulk operations
 
