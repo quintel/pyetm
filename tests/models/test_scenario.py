@@ -1391,8 +1391,16 @@ def test_interpolate_a_year_below_every_scenario_from_the_earliest_alone(created
 def test_interpolate_refuses_a_year_above_every_scenario_before_creating_any(created, saved_scenario_data):
     scenarios = [scenario_ending(saved_scenario_data, 1, 2035), scenario_ending(saved_scenario_data, 2, 2050)]
 
-    with pytest.raises(ValueError, match="2050"):
-        Scenario.interpolate(scenarios, 2040, 2050)
+    with pytest.raises(ValueError, match="no scenario ends after it"):
+        Scenario.interpolate(scenarios, 2040, 2060)
+    assert created == []
+
+
+def test_interpolate_refuses_a_year_a_scenario_ends_in_before_creating_any(created, saved_scenario_data):
+    scenarios = [scenario_ending(saved_scenario_data, 1, 2035), scenario_ending(saved_scenario_data, 2, 2050)]
+
+    with pytest.raises(ValueError, match="2035: a scenario already ends in it"):
+        Scenario.interpolate(scenarios, 2030, 2035)
     assert created == []
 
 
