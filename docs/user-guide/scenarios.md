@@ -313,8 +313,8 @@ collection = Collection.create(
 ```
 
 !!! info "Requirements"
-    - Every end year needs a scenario that ends after it. Otherwise `interpolate` raises
-      `ValueError` and creates nothing.
+    - Every end year needs a scenario that ends after it, and none of the scenarios may end in
+      it. Otherwise `interpolate` raises `ValueError` and creates nothing.
     - The scenarios must share an area and a Version.
     - Cannot interpolate **scaled scenarios**.
     - The years are created one by one. If one fails, the years created before it are kept.

@@ -33,7 +33,7 @@ pyetm 2.0.x (see [Compatibility](getting-started/compatibility.md)).
 | `session.save(title=...)` | Not needed: `Scenario.new()` already saves. `scenario.save()` now appends a Snapshot |
 | `session.copy(**overrides)` | `scenario.copy(title=..., private=...)` |
 | `session.copy_with_preset(**overrides)` | `scenario.copy_with_preset(title=..., private=...)` |
-| `Session.interpolate(sessions, *years)` | `Scenario.interpolate(scenarios, *years, titles=...)`. Each year reads from the nearest scenario ending after it, and starts from the nearest one ending before it. A year with no scenario ending after it raises `ValueError` before anything is created |
+| `Session.interpolate(sessions, *years)` | `Scenario.interpolate(scenarios, *years, titles=...)`. Each year reads from the nearest scenario ending after it, and starts from the nearest one ending before it. A year with no scenario ending after it, or that a scenario already ends in, raises `ValueError` before anything is created |
 | `session.delete()` | `scenario.delete()`, which deletes the saved scenario |
 | `session.template_id` | `scenario.template_id`, which now reads the engine's `template` field. It was always `None` in 2.0 |
 | `session.version` (parsed from the engine URL) | `scenario.version`, the saved scenario's Version tag |

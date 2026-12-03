@@ -290,6 +290,9 @@ class Scenario(Base):
         scenarios: List["Scenario"], year: int
     ) -> Tuple["Scenario", Optional["Scenario"]]:
         """The nearest scenario ending after the year, and the nearest ending before it, if any."""
+        if any(s.end_year == year for s in scenarios):
+            raise ValueError(f"Cannot interpolate {year}: a scenario already ends in it")
+
         later = [s for s in scenarios if cast(int, s.end_year) > year]
         if not later:
             raise ValueError(f"Cannot interpolate {year}: no scenario ends after it")
