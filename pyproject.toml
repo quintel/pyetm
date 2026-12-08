@@ -70,8 +70,8 @@ include = [
 
 [tool.poetry.group.dev.dependencies]
 # Testing
-pytest = ">=8.0.0"
-pytest-cov = ">=4.0.0"
+pytest = ">=9.2.0"
+pytest-cov = ">=7.1.0"
 
 # Code quality
 pylint = ">=4.0.9"
@@ -92,7 +92,7 @@ mkdocs-literate-nav = ">=0.6.0"
 mkdocs-section-index = ">=0.3.0"
 
 # Jupyter/Notebooks
-ipykernel = ">=6.29.0"
+ipykernel = ">=7.4.0"
 notebook = ">=7.6.5"
 
 
