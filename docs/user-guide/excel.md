@@ -11,7 +11,8 @@ pyetm uses a standardized Excel format with multiple sheets:
 | `MAIN` | Scenario metadata (ID, title, area, end year, etc.) | |
 | `EXPORT_CONFIG` | Export configuration for scenario(s) | |
 | `USERS` | User access permissions for scenarios | optional |
-| `INPUTS` | User values for each scenario | optional |
+| `SLIDER_SETTINGS` | User values for each scenario | optional |
+| `GQUERIES` | GQL queries to execute for all scenarios | optional |
 | `SORTABLES` | Technology ordering (merit order, heat network) | optional - flexible name |
 | `CUSTOM_CURVES` | Custom curves for specific or multiple scenarios | optional - flexible name |
 
